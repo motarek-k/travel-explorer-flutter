@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "381434692118",
+    "project_id": "travel-explorer-prod",
+    "storage_bucket": "travel-explorer-prod.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:381434692118:android:2e5eaf8c93e7180df26b37",
+        "android_client_info": {
+          "package_name": "com.fitu.travel_explorer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyArhkShPhS9ISaYUNqsQMiOkOjZeg6eh-o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:381434692118:android:61d0203f6b20617df26b37",
+        "android_client_info": {
+          "package_name": "com.malak.travel_explorer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyArhkShPhS9ISaYUNqsQMiOkOjZeg6eh-o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
