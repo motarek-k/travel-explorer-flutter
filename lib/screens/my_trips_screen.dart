@@ -1,37 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../services/booking_service.dart';
+import '../theme/app_theme.dart';
 
 class MyTripsScreen extends StatelessWidget {
   const MyTripsScreen({super.key});
-
-  // Cancel Booking
-  Future<void> _cancelBooking(BuildContext context, String docId) async {
-    try {
-      await FirebaseFirestore.instance
-          .collection('bookings')
-          .doc(docId)
-          .delete();
-
-      if (!context.mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('تم إلغاء الحجز بنجاح.'),
-          backgroundColor: Colors.grey,
-        ),
-      );
-    } catch (e) {
-      if (!context.mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('تعذر إلغاء الحجز، حاول مرة أخرى.'),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,206 +13,149 @@ class MyTripsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('My Trips', style: TextStyle(color: Colors.grey[900])),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.grey[900],
+        title: const Text('My Trips'),
+        backgroundColor: AppTheme.surface,
+        foregroundColor: AppTheme.textPrimary,
         elevation: 0,
       ),
-
       body: user == null
-          ? Center(
+          ? const Center(
               child: Text(
                 'سجّل الدخول لعرض رحلاتك المحجوزة.',
-                style: TextStyle(color: Colors.grey[700], fontSize: 15),
+                style: TextStyle(color: AppTheme.textSecondary),
               ),
             )
-          : StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-              stream: FirebaseFirestore.instance
-                  .collection('bookings')
-                  .where('userId', isEqualTo: user.uid)
-                  .snapshots(),
-
+          : StreamBuilder<List<BookingItem>>(
+              stream: BookingService.myBookingsStream(),
               builder: (context, snapshot) {
-                // Loading
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(
-                    child: CircularProgressIndicator(color: Color(0xFFFF7BB5)),
+                    child: CircularProgressIndicator(),
                   );
                 }
 
-                // Error
                 if (snapshot.hasError) {
                   return const Center(
                     child: Text(
-                      'تعذر تحميل الحجوزات.',
-                      style: TextStyle(color: Colors.redAccent),
+                      'تعذر تحميل الرحلات المحجوزة.',
+                      style: TextStyle(color: AppTheme.textSecondary),
                     ),
                   );
                 }
 
-                // Get Bookings
-                final docs = snapshot.data?.docs ?? [];
-
-                // Empty Bookings
-                if (docs.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(18),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFFEAF0),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Icon(
-                            Icons.luggage_outlined,
-                            size: 40,
-                            color: Color(0xFFFF4D94),
-                          ),
-                        ),
-
-                        const SizedBox(height: 14),
-
-                        Text(
-                          'لا توجد رحلات محجوزة حتى الآن.',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.grey[700],
-                          ),
-                        ),
-                      ],
+                final bookings = snapshot.data ?? const <BookingItem>[];
+                if (bookings.isEmpty) {
+                  return const Center(
+                    child: Text(
+                      'لا توجد رحلات محجوزة بعد. افتح أي رحلة واضغط Book Trip.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: AppTheme.textSecondary),
                     ),
                   );
                 }
 
-                // Display Bookings
                 return ListView.separated(
                   padding: const EdgeInsets.all(14),
-
-                  itemCount: docs.length,
-
+                  itemCount: bookings.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
-
                   itemBuilder: (context, index) {
-                    final doc = docs[index];
-                    final data = doc.data();
-
-                    final title = data['tripTitle'] ?? 'Trip';
-                    final location = data['location'] ?? '';
-
-                    final days = data['days'] ?? 0;
-                    final travelers = data['travelers'] ?? 1;
-                    final totalPrice = data['totalPrice'] ?? 0;
-
-                    final status = data['status'] ?? 'confirmed';
-
+                    final item = bookings[index];
                     return Container(
-                      padding: const EdgeInsets.all(14),
-
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppTheme.surface,
                         borderRadius: BorderRadius.circular(14),
-
-                        boxShadow: const [
+                        boxShadow: [
                           BoxShadow(
-                            color: Colors.black12,
+                            color: Colors.black.withValues(alpha: 0.06),
                             blurRadius: 8,
-                            offset: Offset(0, 4),
+                            offset: const Offset(0, 4),
                           ),
                         ],
                       ),
-
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-
+                      child: Row(
                         children: [
-                          // Trip Title and Status
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  title.toString(),
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
+                          ClipRRect(
+                            borderRadius: const BorderRadius.horizontal(
+                              left: Radius.circular(14),
+                            ),
+                            child: SizedBox(
+                              width: 105,
+                              height: 105,
+                              child: CachedNetworkImage(
+                                imageUrl: item.imageUrl,
+                                fit: BoxFit.cover,
+                                errorWidget: (_, __, ___) => Container(
+                                  color: AppTheme.softTint,
+                                  child: const Icon(
+                                    Icons.image_not_supported,
+                                    color: AppTheme.primary,
                                   ),
                                 ),
                               ),
-
-                              const SizedBox(width: 8),
-
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFFFEAF0),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-
-                                child: Text(
-                                  status.toString().toUpperCase(),
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFFFF4D94),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          const SizedBox(height: 6),
-
-                          // Trip Information
-                          Text(
-                            '$location • $days Days • $travelers Travelers',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.grey[600],
                             ),
                           ),
-
-                          const SizedBox(height: 10),
-
-                          // Price and Cancel Button
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  'Total: \$$totalPrice',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
-                                    color: Color(0xFFFF4D94),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.all(10),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                      color: AppTheme.textPrimary,
+                                    ),
                                   ),
-                                ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    item.location,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppTheme.textSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    '${item.days} Days • ${item.guests} ${item.guests == 1 ? 'Guest' : 'Guests'}',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppTheme.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Total: \$${item.totalPrice.toStringAsFixed(0)}',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: AppTheme.primary,
+                                    ),
+                                  ),
+                                ],
                               ),
-
-                              TextButton.icon(
-                                onPressed: () =>
-                                    _cancelBooking(context, doc.id),
-
-                                icon: const Icon(
-                                  Icons.delete_outline,
-                                  size: 18,
-                                  color: Colors.redAccent,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Cancel Booking',
+                            icon: const Icon(
+                              Icons.delete_outline,
+                              color: AppTheme.dangerColor,
+                            ),
+                            onPressed: () async {
+                              await BookingService.cancelBooking(item.id);
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('تم إلغاء الحجز.'),
                                 ),
-
-                                label: const Text(
-                                  'Cancel',
-                                  style: TextStyle(color: Colors.redAccent),
-                                ),
-                              ),
-                            ],
+                              );
+                            },
                           ),
                         ],
                       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../theme/app_theme.dart';
 import 'signup_screen.dart';
 import 'home_screen.dart';
 
@@ -56,12 +57,12 @@ class _AuthChoiceScreenState extends State<AuthChoiceScreen> {
         message = 'تمت المحاولة عدة مرات، انتظر قليلاً ثم أعد المحاولة.';
       }
       if (!mounted) return;
-      _showSnack(message, Colors.redAccent);
+      _showSnack(message, AppTheme.dangerColor);
     } catch (_) {
       if (!mounted) return;
       _showSnack(
         'تعذر الاتصال بالخادم، تحقق من الاتصال بالإنترنت.',
-        Colors.redAccent,
+        AppTheme.dangerColor,
       );
     } finally {
       if (mounted) {
@@ -75,7 +76,7 @@ class _AuthChoiceScreenState extends State<AuthChoiceScreen> {
     if (email.isEmpty || !email.contains('@')) {
       _showSnack(
         'اكتب بريدك الإلكتروني أولاً لإرسال رابط الاستعادة.',
-        Colors.redAccent,
+        AppTheme.dangerColor,
       );
       return;
     }
@@ -91,7 +92,7 @@ class _AuthChoiceScreenState extends State<AuthChoiceScreen> {
       if (!mounted) return;
       _showSnack(
         'تعذر إرسال رابط الاستعادة، تحقق من البريد الإلكتروني.',
-        Colors.redAccent,
+        AppTheme.dangerColor,
       );
     }
   }
@@ -105,6 +106,7 @@ class _AuthChoiceScreenState extends State<AuthChoiceScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppTheme.background,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -112,34 +114,42 @@ class _AuthChoiceScreenState extends State<AuthChoiceScreen> {
             child: Column(
               children: [
                 Container(
-                  width: 92,
-                  height: 92,
+                  width: 96,
+                  height: 96,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFEAF0),
-                    borderRadius: BorderRadius.circular(20),
+                    color: AppTheme.softTint,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: AppTheme.secondary.withValues(alpha: 0.45),
+                      width: 1.2,
+                    ),
                   ),
                   child: const Icon(
-                    Icons.card_travel,
+                    Icons.flight_takeoff_rounded,
                     size: 46,
-                    color: Color(0xFFFF4D94),
+                    color: AppTheme.primary,
                   ),
                 ),
                 const SizedBox(height: 18),
                 const Text(
                   'Welcome to Trips',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textPrimary,
+                  ),
                 ),
                 const SizedBox(height: 22),
                 Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppTheme.surface,
                     borderRadius: BorderRadius.circular(16),
-                    boxShadow: const [
+                    boxShadow: [
                       BoxShadow(
-                        color: Colors.black12,
+                        color: Colors.black.withValues(alpha: 0.08),
                         blurRadius: 12,
-                        offset: Offset(0, 6),
+                        offset: const Offset(0, 6),
                       ),
                     ],
                   ),
@@ -151,7 +161,10 @@ class _AuthChoiceScreenState extends State<AuthChoiceScreen> {
                           controller: emailC,
                           keyboardType: TextInputType.emailAddress,
                           decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.email_outlined),
+                            prefixIcon: const Icon(
+                              Icons.email_outlined,
+                              color: AppTheme.primary,
+                            ),
                             hintText: 'Email',
                             filled: true,
                             fillColor: Colors.grey[100],
@@ -176,14 +189,17 @@ class _AuthChoiceScreenState extends State<AuthChoiceScreen> {
                           controller: passC,
                           obscureText: obscurePass,
                           decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.lock_outline),
+                            prefixIcon: const Icon(
+                              Icons.lock_outline,
+                              color: AppTheme.primary,
+                            ),
                             hintText: 'Password',
                             suffixIcon: IconButton(
                               icon: Icon(
                                 obscurePass
                                     ? Icons.visibility_off
                                     : Icons.visibility,
-                                color: Colors.grey[600],
+                                color: AppTheme.textSecondary,
                               ),
                               onPressed: () =>
                                   setState(() => obscurePass = !obscurePass),
@@ -238,15 +254,18 @@ class _AuthChoiceScreenState extends State<AuthChoiceScreen> {
                           },
                           child: const Text(
                             'Create new account',
-                            style: TextStyle(color: Color(0xFFFF7BB5)),
+                            style: TextStyle(
+                              color: AppTheme.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 6),
                         TextButton(
                           onPressed: isLoading ? null : _resetPassword,
-                          child: Text(
+                          child: const Text(
                             'Forgot password?',
-                            style: TextStyle(color: Colors.grey[600]),
+                            style: TextStyle(color: AppTheme.textSecondary),
                           ),
                         ),
                       ],

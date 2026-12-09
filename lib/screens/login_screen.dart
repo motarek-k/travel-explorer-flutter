@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../theme/app_theme.dart';
 import 'home_screen.dart';
 import 'signup_screen.dart';
 
@@ -39,7 +40,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => HomeScreen()),
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
         (route) => false,
       );
     } on FirebaseAuthException catch (e) {
@@ -53,9 +54,9 @@ class _LoginScreenState extends State<LoginScreen> {
       } else if (e.code == 'too-many-requests') {
         message = 'تمت المحاولة عدة مرات، يرجى الانتظار قليلاً.';
       }
-      _showSnack(message, Colors.redAccent);
+      _showSnack(message, AppTheme.dangerColor);
     } catch (_) {
-      _showSnack('حدث خطأ أثناء الاتصال بالخادم.', Colors.redAccent);
+      _showSnack('حدث خطأ أثناء الاتصال بالخادم.', AppTheme.dangerColor);
     } finally {
       if (mounted) {
         setState(() => isLoading = false);
@@ -66,7 +67,10 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _resetPassword() async {
     final email = emailC.text.trim();
     if (email.isEmpty || !email.contains('@')) {
-      _showSnack('اكتب بريدك الإلكتروني أولاً لإرسال رابط الاستعادة.', Colors.redAccent);
+      _showSnack(
+        'اكتب بريدك الإلكتروني أولاً لإرسال رابط الاستعادة.',
+        AppTheme.dangerColor,
+      );
       return;
     }
 
@@ -74,58 +78,62 @@ class _LoginScreenState extends State<LoginScreen> {
       await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
       _showSnack('تم إرسال رابط استعادة كلمة المرور إلى بريدك.', Colors.green);
     } catch (_) {
-      _showSnack('تعذر إرسال رابط الاستعادة، تحقق من البريد.', Colors.redAccent);
+      _showSnack(
+        'تعذر إرسال رابط الاستعادة، تحقق من البريد.',
+        AppTheme.dangerColor,
+      );
     }
   }
 
   void _showSnack(String msg, Color color) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: color),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(msg), backgroundColor: color));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.surface,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 22, vertical: 30),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 30),
           child: Column(
             children: [
-              SizedBox(height: 24),
+              const SizedBox(height: 24),
               Container(
-                padding: EdgeInsets.all(18),
+                padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: Color(0xFFFFEAF0),
+                  color: AppTheme.softTint,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Icon(
-                  Icons.card_travel,
+                child: const Icon(
+                  Icons.flight_takeoff_rounded,
+
                   size: 42,
-                  color: Color(0xFFFF4D94),
+                  color: AppTheme.primary,
                 ),
               ),
-              SizedBox(height: 16),
-              Text(
+              const SizedBox(height: 16),
+              const Text(
                 'Welcome to Trips',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: Colors.grey[900],
+                  color: AppTheme.textPrimary,
                 ),
               ),
-              SizedBox(height: 24),
+              const SizedBox(height: 24),
               Container(
-                padding: EdgeInsets.all(20),
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppTheme.surface,
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.06),
+                      color: Colors.black.withValues(alpha: 0.06),
                       blurRadius: 16,
-                      offset: Offset(0, 8),
+                      offset: const Offset(0, 8),
                     ),
                   ],
                 ),
@@ -138,7 +146,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         keyboardType: TextInputType.emailAddress,
                         decoration: InputDecoration(
                           hintText: 'Email',
-                          prefixIcon: Icon(Icons.email_outlined, color: Colors.grey[700]),
+                          prefixIcon: const Icon(
+                            Icons.email_outlined,
+                            color: AppTheme.textSecondary,
+                          ),
                           filled: true,
                           fillColor: Colors.grey[100],
                           border: OutlineInputBorder(
@@ -157,19 +168,25 @@ class _LoginScreenState extends State<LoginScreen> {
                           return null;
                         },
                       ),
-                      SizedBox(height: 14),
+                      const SizedBox(height: 14),
                       TextFormField(
                         controller: passC,
                         obscureText: obscurePass,
                         decoration: InputDecoration(
                           hintText: 'Password',
-                          prefixIcon: Icon(Icons.lock_outline, color: Colors.grey[700]),
+                          prefixIcon: const Icon(
+                            Icons.lock_outline,
+                            color: AppTheme.textSecondary,
+                          ),
                           suffixIcon: IconButton(
                             icon: Icon(
-                              obscurePass ? Icons.visibility_off : Icons.visibility,
-                              color: Colors.grey[600],
+                              obscurePass
+                                  ? Icons.visibility_off
+                                  : Icons.visibility,
+                              color: AppTheme.textSecondary,
                             ),
-                            onPressed: () => setState(() => obscurePass = !obscurePass),
+                            onPressed: () =>
+                                setState(() => obscurePass = !obscurePass),
                           ),
                           filled: true,
                           fillColor: Colors.grey[100],
@@ -188,13 +205,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           return null;
                         },
                       ),
-                      SizedBox(height: 20),
+                      const SizedBox(height: 20),
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
                           onPressed: isLoading ? null : _signIn,
                           child: isLoading
-                              ? SizedBox(
+                              ? const SizedBox(
                                   height: 20,
                                   width: 20,
                                   child: CircularProgressIndicator(
@@ -202,30 +219,32 @@ class _LoginScreenState extends State<LoginScreen> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : Text('Log In'),
+                              : const Text('Log In'),
                         ),
                       ),
-                      SizedBox(height: 14),
+                      const SizedBox(height: 14),
                       TextButton(
                         onPressed: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (_) => SignUpScreen()),
+                            MaterialPageRoute(
+                              builder: (_) => const SignUpScreen(),
+                            ),
                           );
                         },
-                        child: Text(
+                        child: const Text(
                           'Create new account',
                           style: TextStyle(
-                            color: Color(0xFFFF4D94),
+                            color: AppTheme.primary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
                       TextButton(
                         onPressed: isLoading ? null : _resetPassword,
-                        child: Text(
+                        child: const Text(
                           'Forgot password?',
-                          style: TextStyle(color: Colors.grey[600]),
+                          style: TextStyle(color: AppTheme.textSecondary),
                         ),
                       ),
                     ],

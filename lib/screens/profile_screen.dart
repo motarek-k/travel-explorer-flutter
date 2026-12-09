@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../theme/app_theme.dart';
 import 'login_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -14,9 +15,7 @@ class ProfileScreen extends StatelessWidget {
 
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(
-          builder: (_) => const LoginScreen(),
-        ),
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
         (route) => false,
       );
     } catch (e) {
@@ -25,7 +24,7 @@ class ProfileScreen extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('تعذر تسجيل الخروج، حاول مرة أخرى.'),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppTheme.dangerColor,
         ),
       );
     }
@@ -38,33 +37,28 @@ class ProfileScreen extends StatelessWidget {
     if (user == null) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(
+          title: const Text(
             'Profile',
-            style: TextStyle(color: Colors.grey[900]),
+            style: TextStyle(color: AppTheme.textPrimary),
           ),
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.grey[900],
+          backgroundColor: AppTheme.surface,
+          foregroundColor: AppTheme.textPrimary,
           elevation: 0,
         ),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
+              const Text(
                 'أنت غير مسجل الدخول حالياً.',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey[700],
-                ),
+                style: TextStyle(fontSize: 16, color: AppTheme.textSecondary),
               ),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () {
                   Navigator.pushAndRemoveUntil(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => const LoginScreen(),
-                    ),
+                    MaterialPageRoute(builder: (_) => const LoginScreen()),
                     (route) => false,
                   );
                 },
@@ -78,43 +72,38 @@ class ProfileScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
+        title: const Text(
           'Profile',
-          style: TextStyle(color: Colors.grey[900]),
+          style: TextStyle(color: AppTheme.textPrimary),
         ),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.grey[900],
+        backgroundColor: AppTheme.surface,
+        foregroundColor: AppTheme.textPrimary,
         elevation: 0,
       ),
-
       body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         stream: FirebaseFirestore.instance
             .collection('users')
             .doc(user.uid)
             .snapshots(),
-
         builder: (context, snapshot) {
-
           if (snapshot.hasError) {
             return const Center(
-              child: Text('حدث خطأ أثناء تحميل بيانات المستخدم.'),
-            );
-          }
-
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(
-                color: Color(0xFFFF4D94),
+              child: Text(
+                'حدث خطأ أثناء تحميل بيانات المستخدم.',
+                style: TextStyle(color: AppTheme.textSecondary),
               ),
             );
           }
 
-          final userData = snapshot.data?.data() ?? {};
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          final userData = snapshot.data?.data() ?? <String, dynamic>{};
 
           final storedName = userData['fullName'];
 
-          final fullName = storedName is String &&
-                  storedName.trim().isNotEmpty
+          final fullName = storedName is String && storedName.trim().isNotEmpty
               ? storedName.trim()
               : (user.displayName ?? 'Traveler');
 
@@ -126,71 +115,62 @@ class ProfileScreen extends StatelessWidget {
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(20),
-
             child: Column(
               children: [
-
                 const SizedBox(height: 12),
 
-                // Profile Icon
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: const BoxDecoration(
-                    color: Color(0xFFFFEAF0),
+                    color: AppTheme.softTint,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.person,
                     size: 48,
-                    color: Color(0xFFFF4D94),
+                    color: AppTheme.primary,
                   ),
                 ),
 
                 const SizedBox(height: 14),
 
-                // Full Name
                 Text(
                   fullName,
                   style: const TextStyle(
                     fontSize: 21,
                     fontWeight: FontWeight.bold,
+                    color: AppTheme.textPrimary,
                   ),
                 ),
 
                 const SizedBox(height: 4),
 
-                // Email
                 Text(
                   email,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 14,
-                    color: Colors.grey[600],
+                    color: AppTheme.textSecondary,
                   ),
                 ),
 
                 const SizedBox(height: 24),
 
-                // User Information Card
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
-
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppTheme.surface,
                     borderRadius: BorderRadius.circular(16),
-
-                    boxShadow: const [
+                    boxShadow: [
                       BoxShadow(
-                        color: Colors.black12,
+                        color: Colors.black.withValues(alpha: 0.08),
                         blurRadius: 8,
-                        offset: Offset(0, 4),
+                        offset: const Offset(0, 4),
                       ),
                     ],
                   ),
-
                   child: Column(
                     children: [
-
                       _InfoRow(
                         icon: Icons.badge_outlined,
                         label: 'User ID',
@@ -201,39 +181,30 @@ class ProfileScreen extends StatelessWidget {
 
                       const Divider(height: 24),
 
-                      _InfoRow(
+                      const _InfoRow(
                         icon: Icons.verified_user_outlined,
                         label: 'Account Status',
                         value: 'Active',
                       ),
-
                     ],
                   ),
                 ),
 
                 const SizedBox(height: 28),
 
-                // Logout Button
                 SizedBox(
                   width: double.infinity,
-
                   child: ElevatedButton.icon(
                     onPressed: () => _signOut(context),
-
                     icon: const Icon(Icons.logout),
-
                     label: const Text('Log Out'),
-
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.redAccent,
+                      backgroundColor: AppTheme.dangerColor,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 14,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                   ),
                 ),
-
               ],
             ),
           );
@@ -259,25 +230,16 @@ class _InfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-
-        Icon(
-          icon,
-          color: const Color(0xFFFF4D94),
-          size: 22,
-        ),
-
+        Icon(icon, color: AppTheme.primary, size: 22),
         const SizedBox(width: 12),
-
         Text(
           label,
-          style: TextStyle(
-            color: Colors.grey[700],
+          style: const TextStyle(
+            color: AppTheme.textSecondary,
             fontWeight: FontWeight.w500,
           ),
         ),
-
         const Spacer(),
-
         Flexible(
           child: Text(
             value,
@@ -285,10 +247,10 @@ class _InfoRow extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontWeight: FontWeight.bold,
+              color: AppTheme.textPrimary,
             ),
           ),
         ),
-
       ],
     );
   }

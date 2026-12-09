@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/trip_item.dart';
+import '../theme/app_theme.dart';
 import 'detail_screen.dart';
 
-class FavoritesScreen extends StatelessWidget {
+class FavoritesScreen extends StatefulWidget {
   final List<TripItem> favoriteTrips;
   final ValueChanged<String> onRemoveFavorite;
 
@@ -14,18 +15,52 @@ class FavoritesScreen extends StatelessWidget {
   });
 
   @override
+  State<FavoritesScreen> createState() => _FavoritesScreenState();
+}
+
+class _FavoritesScreenState extends State<FavoritesScreen> {
+  late List<TripItem> _trips;
+
+  @override
+  void initState() {
+    super.initState();
+    _trips = List<TripItem>.from(widget.favoriteTrips);
+  }
+
+  @override
+  void didUpdateWidget(covariant FavoritesScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.favoriteTrips != widget.favoriteTrips) {
+      _trips = List<TripItem>.from(widget.favoriteTrips);
+    }
+  }
+
+  void _removeTrip(String tripId) {
+    final index = _trips.indexWhere((item) => item.id == tripId);
+    if (index == -1) {
+      widget.onRemoveFavorite(tripId);
+      return;
+    }
+
+    setState(() {
+      _trips.removeAt(index);
+    });
+    widget.onRemoveFavorite(tripId);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
+        title: const Text(
           'Favorites',
-          style: TextStyle(color: Colors.grey[900]),
+          style: TextStyle(color: AppTheme.textPrimary),
         ),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.grey[900],
+        backgroundColor: AppTheme.surface,
+        foregroundColor: AppTheme.textPrimary,
         elevation: 0,
       ),
-      body: favoriteTrips.isEmpty
+      body: _trips.isEmpty
           ? Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -33,22 +68,22 @@ class FavoritesScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFEAF0),
+                      color: AppTheme.softTint,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Icon(
                       Icons.favorite_border,
                       size: 40,
-                      color: Color(0xFFFF4D94),
+                      color: AppTheme.favoriteColor,
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Text(
+                  const Text(
                     'لا توجد رحلات في المفضلة بعد.',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Colors.grey[700],
+                      color: AppTheme.textSecondary,
                     ),
                   ),
                 ],
@@ -56,10 +91,10 @@ class FavoritesScreen extends StatelessWidget {
             )
           : ListView.separated(
               padding: const EdgeInsets.all(14),
-              itemCount: favoriteTrips.length,
+              itemCount: _trips.length,
               separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
-                final trip = favoriteTrips[index];
+                final trip = _trips[index];
                 return GestureDetector(
                   onTap: () {
                     Navigator.push(
@@ -68,7 +103,7 @@ class FavoritesScreen extends StatelessWidget {
                         builder: (_) => DetailScreen(
                           trip: trip,
                           isFavorite: true,
-                          onToggleFavorite: () => onRemoveFavorite(trip.id),
+                          onToggleFavorite: () => _removeTrip(trip.id),
                         ),
                       ),
                     );
@@ -76,13 +111,13 @@ class FavoritesScreen extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppTheme.surface,
                       borderRadius: BorderRadius.circular(14),
-                      boxShadow: const [
+                      boxShadow: [
                         BoxShadow(
-                          color: Colors.black12,
+                          color: Colors.black.withValues(alpha: 0.08),
                           blurRadius: 8,
-                          offset: Offset(0, 4),
+                          offset: const Offset(0, 4),
                         ),
                       ],
                     ),
@@ -111,6 +146,7 @@ class FavoritesScreen extends StatelessWidget {
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 15,
+                                  color: AppTheme.textPrimary,
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -118,9 +154,9 @@ class FavoritesScreen extends StatelessWidget {
                                 trip.location,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 12,
-                                  color: Colors.grey[600],
+                                  color: AppTheme.textSecondary,
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -129,18 +165,19 @@ class FavoritesScreen extends StatelessWidget {
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFFFF4D94),
+                                  color: AppTheme.primary,
                                 ),
                               ),
                             ],
                           ),
                         ),
                         IconButton(
+                          tooltip: 'Remove from Favorites',
                           icon: const Icon(
                             Icons.favorite,
-                            color: Color(0xFFFF4D94),
+                            color: AppTheme.favoriteColor,
                           ),
-                          onPressed: () => onRemoveFavorite(trip.id),
+                          onPressed: () => _removeTrip(trip.id),
                         ),
                       ],
                     ),

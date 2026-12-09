@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import 'auth_choice_screen.dart';
 
 class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+
   @override
   State<SplashScreen> createState() => _SplashScreenState();
 }
@@ -10,10 +13,11 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(Duration(milliseconds: 1400), () {
+    Future.delayed(const Duration(milliseconds: 1400), () {
+      if (!mounted) return;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => AuthChoiceScreen()),
+        MaterialPageRoute(builder: (_) => const AuthChoiceScreen()),
       );
     });
   }
@@ -21,30 +25,43 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppTheme.background,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 110,
-              height: 110,
+              width: 112,
+              height: 112,
               decoration: BoxDecoration(
-                color: Color(0xFFFFEAF0),
-                borderRadius: BorderRadius.circular(24),
+                color: AppTheme.softTint,
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(
+                  color: AppTheme.secondary.withValues(alpha: 0.45),
+                  width: 1.4,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppTheme.primary.withValues(alpha: 0.12),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
               ),
-              child: Icon(
-                Icons.card_travel,
-                size: 64,
-                color: Color(0xFFFF7BB5),
+              child: const Icon(
+                Icons.flight_takeoff_rounded,
+                size: 62,
+                color: AppTheme.primary,
               ),
             ),
-            SizedBox(height: 18),
-            Text(
+            const SizedBox(height: 18),
+            const Text(
               'Trips',
               style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
-                color: Colors.grey[900],
+                color: AppTheme.textPrimary,
+                letterSpacing: 0.4,
               ),
             ),
           ],
