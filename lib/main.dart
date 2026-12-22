@@ -42,7 +42,8 @@ class _SplashGateState extends State<SplashGate> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 2), () {
+
+    Future.delayed(const Duration(milliseconds: 1400), () {
       if (mounted) {
         setState(() => _showSplash = false);
       }
@@ -52,7 +53,7 @@ class _SplashGateState extends State<SplashGate> {
   @override
   Widget build(BuildContext context) {
     if (_showSplash) {
-      return SplashScreen();
+      return const SplashScreen();
     }
 
     return StreamBuilder<User?>(
@@ -64,7 +65,7 @@ class _SplashGateState extends State<SplashGate> {
           );
         }
 
-        if (snapshot.hasData && snapshot.data != null) {
+        if (snapshot.hasData) {
           return const HomeScreen();
         }
 

@@ -14,7 +14,8 @@ class _AddTripScreenState extends State<AddTripScreen> {
   final _titleC = TextEditingController();
   final _locationC = TextEditingController();
   final _imageUrlC = TextEditingController(
-    text: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80',
+    text:
+        'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80',
   );
   final _priceC = TextEditingController();
   final _daysC = TextEditingController(text: '4');
@@ -22,6 +23,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
   final _descC = TextEditingController();
 
   final List<String> _categories = const [
+    'islamic',
     'beach',
     'nature',
     'city',
@@ -52,8 +54,10 @@ class _AddTripScreenState extends State<AddTripScreen> {
     try {
       final price = double.tryParse(_priceC.text.trim()) ?? 500;
       final days = int.tryParse(_daysC.text.trim()) ?? 3;
-      final rating =
-          (double.tryParse(_ratingC.text.trim()) ?? 4.7).clamp(1.0, 5.0);
+      final rating = (double.tryParse(_ratingC.text.trim()) ?? 4.7).clamp(
+        1.0,
+        5.0,
+      );
 
       await TripService.addTrip(
         title: _titleC.text,
@@ -172,8 +176,9 @@ class _AddTripScreenState extends State<AddTripScreen> {
                     borderSide: BorderSide.none,
                   ),
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'عنوان الرحلة مطلوب' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'عنوان الرحلة مطلوب'
+                    : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -274,8 +279,9 @@ class _AddTripScreenState extends State<AddTripScreen> {
                   Expanded(
                     child: TextFormField(
                       controller: _ratingC,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       decoration: InputDecoration(
                         labelText: 'Rating (1 - 5)',
                         filled: true,
@@ -317,10 +323,7 @@ class _AddTripScreenState extends State<AddTripScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text(
-                          'Save Trip',
-                          style: TextStyle(fontSize: 16),
-                        ),
+                      : const Text('Save Trip', style: TextStyle(fontSize: 16)),
                 ),
               ),
             ],

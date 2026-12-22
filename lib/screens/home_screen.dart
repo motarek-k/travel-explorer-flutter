@@ -24,6 +24,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final List<String> categories = const [
     'all',
+    'islamic',
     'beach',
     'nature',
     'city',

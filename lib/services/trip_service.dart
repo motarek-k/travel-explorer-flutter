@@ -57,8 +57,6 @@ class TripService {
     });
   }
 
- 
-  
   static Future<void> seedDefaultTripsIfEmpty() async {
     const defaultTrips = [
       TripItem(
@@ -446,19 +444,161 @@ class TripService {
         ],
         included: ['Desert camp tent', 'Dinner & breakfast', '4x4 desert tour'],
       ),
+
+      // Islamic Trips
+      TripItem(
+        id: 'trip_19',
+        title: 'Hajj Premium Package',
+        location: 'Makkah, Saudi Arabia',
+        imageUrl:
+            'https://images.unsplash.com/photo-1564769625905-50e93615e769?w=800&q=80',
+        rating: 4.9,
+        category: 'islamic',
+        days: 14,
+        price: 4200,
+        bestSeason: 'Dhul Hijjah',
+        description:
+            'A premium Hajj experience with comfortable accommodation, guided religious services, and organized transportation.',
+        highlights: [
+          'Guided Hajj rituals',
+          'Accommodation near the Holy Mosque',
+          'Organized transportation between holy sites',
+        ],
+        included: [
+          'Premium hotel accommodation',
+          'Daily meals',
+          'Transportation',
+          'Religious guidance',
+        ],
+      ),
+
+      TripItem(
+        id: 'trip_20',
+        title: 'Umrah Economy Package',
+        location: 'Makkah, Saudi Arabia',
+        imageUrl:
+            'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=800&q=80',
+        rating: 4.7,
+        category: 'islamic',
+        days: 7,
+        price: 1850,
+        bestSeason: 'Year Round',
+        description:
+            'An affordable Umrah journey designed for pilgrims looking for a comfortable and meaningful spiritual experience.',
+        highlights: [
+          'Umrah ritual guidance',
+          'Visit to the Holy Mosque',
+          'Group religious activities',
+        ],
+        included: [
+          'Hotel accommodation',
+          'Daily breakfast',
+          'Airport transfers',
+        ],
+      ),
+
+      TripItem(
+        id: 'trip_21',
+        title: 'Umrah VIP Experience',
+        location: 'Makkah & Madinah, Saudi Arabia',
+        imageUrl:
+            'https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?w=800&q=80',
+        rating: 5.0,
+        category: 'islamic',
+        days: 12,
+        price: 3500,
+        bestSeason: 'Year Round',
+        description:
+            'Enjoy a luxury Umrah experience with premium hotels, private transportation, and visits to the holy cities of Makkah and Madinah.',
+        highlights: [
+          'VIP Umrah services',
+          'Visit to Al-Masjid an-Nabawi',
+          'Private transportation',
+        ],
+        included: [
+          'Five-star hotels',
+          'Full-board meals',
+          'Private transfers',
+          'Professional guidance',
+        ],
+      ),
+
+      TripItem(
+        id: 'trip_22',
+        title: 'Ramadan Umrah Journey',
+        location: 'Makkah, Saudi Arabia',
+        imageUrl:
+            'https://images.unsplash.com/photo-1542816417-0983c9c9ad53?w=800&q=80',
+        rating: 4.9,
+        category: 'islamic',
+        days: 10,
+        price: 2900,
+        bestSeason: 'Ramadan',
+        description:
+            'A spiritual Umrah journey during Ramadan, offering a meaningful experience with prayers, reflection, and visits to the Holy Mosque.',
+        highlights: [
+          'Perform Umrah during Ramadan',
+          'Experience Taraweeh prayers',
+          'Visit the Holy Mosque',
+        ],
+        included: [
+          'Hotel accommodation',
+          'Suhoor and Iftar meals',
+          'Transportation',
+          'Umrah guidance',
+        ],
+      ),
+
+      TripItem(
+        id: 'trip_23',
+        title: 'Family Umrah Package',
+        location: 'Makkah & Madinah, Saudi Arabia',
+        imageUrl:
+            'https://images.unsplash.com/photo-1564769625905-50e93615e769?w=800&q=80',
+        rating: 4.9,
+        category: 'islamic',
+        days: 12,
+        price: 4800,
+        bestSeason: 'Year Round',
+        description:
+            'A family-friendly Umrah journey with comfortable accommodation, organized transportation, and guided visits to the holy cities.',
+        highlights: [
+          'Family-friendly Umrah program',
+          'Visit Makkah and Madinah',
+          'Organized family activities',
+        ],
+        included: [
+          'Family hotel rooms',
+          'Daily meals',
+          'Transportation',
+          'Religious guidance',
+        ],
+      ),
     ];
 
-    final batch = _firestore.batch();
+    const batchLimit = 500;
 
-    for (final trip in defaultTrips) {
-      final docRef = _tripsRef.doc(trip.id);
+    for (var i = 0; i < defaultTrips.length; i += batchLimit) {
+      final end = (i + batchLimit < defaultTrips.length)
+          ? i + batchLimit
+          : defaultTrips.length;
 
-      batch.set(docRef, {
-        ...trip.toMap(),
-        'createdAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      final tripsChunk = defaultTrips.sublist(i, end);
+      final batch = _firestore.batch();
+
+      for (final trip in tripsChunk) {
+        final docRef = _tripsRef.doc(trip.id);
+        final existingDoc = await docRef.get();
+
+        if (!existingDoc.exists) {
+          batch.set(docRef, {
+            ...trip.toMap(),
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+        }
+      }
+
+      await batch.commit();
     }
-
-    await batch.commit();
   }
 }
